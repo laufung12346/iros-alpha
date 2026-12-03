@@ -248,10 +248,9 @@
             </div>
             <h2 class="text-base font-bold text-white mt-1">40 萬美元總資產監控儀表板</h2>
           </div>
-          <a href="https://docs.google.com/spreadsheets/d/1LDSj8aq7GpuuIX_11HzfoUXvNLAgzKNS1nhi3s2qnnE/edit" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 transition text-xs flex items-center gap-1.5 border border-slate-700">
-            <span>開啟 Google 試算表</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-          </a>
+          <span class="p-2 rounded-xl bg-slate-800/80 text-slate-400 text-xs flex items-center gap-1.5 border border-slate-700">
+            <span>私人持倉表已移除連線</span>
+          </span>
         </div>
 
         <!-- 4 Key Capital Figures (Live Connected to Google Sheets) -->
@@ -1348,7 +1347,7 @@ TXN-1730777400000	2026-11-05T03:30:00Z	AMS:BESI	BUY	72	152.65	1.00	GEMINI
         <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-[11px] text-slate-300 leading-relaxed max-h-48 overflow-y-auto" id="chatgptPromptText">
 你現在是我的私人獨立投資決策副官。我們共同管理一個起始資金為 400,000 美元的私人證券組合。
 請嚴格遵循以下制度約束：
-1. 【單一真實帳本】：請參照我的 Google 試算表 (ID: 1LDSj8aq7GpuuIX_11HzfoUXvNLAgzKNS1nhi3s2qnnE)。目前初始現金為 $400,000.00 USD，無持倉。
+1. 【單一真實帳本】：請參照私人本地持倉帳本（已從公開前端移除 Google 試算表 ID）。目前初始現金為 $400,000.00 USD，無持倉。
 2. 【30% 最大回撤斷路器】：若組合淨值自歷史最高水位跌幅達到 30%（防禦底線 $280,000），必須立刻停止任何新增買入，啟動防守清算機制。
 3. 【嚴格分批建倉】：單一股票最終持倉上限 10%–15% ($40k–$60k)。第一階段試水買入（Stage 1）上限嚴格鎖定在 2.5%–5% ($10,000–$20,000)。
 4. 【核心跟蹤標的標準】：
@@ -5558,8 +5557,8 @@ TXN-1730777400000	2026-11-05T03:30:00Z	AMS:BESI	BUY	72	152.65	1.00	GEMINI
     }
 
 
-    // --- 3B. SHARED PORTFOLIO JSONP 引擎 (雙向讀取 1LDSj8aq7GpuuIX_11HzfoUXvNLAgzKNS1nhi3s2qnnE) ---
-    const PORTFOLIO_SHEET_ID = '1LDSj8aq7GpuuIX_11HzfoUXvNLAgzKNS1nhi3s2qnnE';
+    // --- 3B. SHARED PORTFOLIO JSONP 引擎 (已移除公開試算表 ID) ---
+    const PORTFOLIO_SHEET_ID = '';
     let currentPortfolioState = {
       cash: 400000.00,
       initialCash: 400000.00,
@@ -5663,6 +5662,15 @@ TXN-1730777400000	2026-11-05T03:30:00Z	AMS:BESI	BUY	72	152.65	1.00	GEMINI
     }
 
     function triggerLivePortfolioJSONPFetch() {
+      if (!PORTFOLIO_SHEET_ID) {
+        const badge = document.getElementById("portfolioSyncBadge");
+        if (badge) {
+          badge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700";
+          badge.textContent = "已停用公開試算表連線";
+        }
+        return;
+      }
+
       const oldScript = document.getElementById("portfolio-gviz-script-tag");
       if (oldScript) oldScript.remove();
 
